@@ -1,6 +1,21 @@
 import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
 
-/**
+public class ListNumberTriangle {
+    public static List<NumberTriangle> toNumTriList(String line) {
+        List<NumberTriangle> triangles = new ArrayList<>();
+        for (char c : line.toCharArray()) {
+            if (Character.isDigit(c)) {
+                int value = Character.getNumericValue(c);
+                triangles.add(new NumberTriangle(value));
+            }
+        }
+        return triangles;
+    }
+
+
+    /**
  * This is the provided NumberTriangle class to be used in this coding task.
  *
  * Note: This is like a tree, but some nodes in the structure have two parents.
@@ -62,10 +77,10 @@ public class NumberTriangle {
      *
      * Note: a NumberTriangle contains at least one value.
      */
+
     public void maxSumPath() {
         // for fun [not for credit]:
     }
-
 
     public boolean isLeaf() {
         return right == null && left == null;
@@ -88,8 +103,20 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
-        return -1;
+        if (path.isEmpty()) {
+            return this.root;
+        }
+        NumberTriangle currTriangle = this;
+        for (char c : path.toCharArray()) {
+            if (c == 'l') {
+                currTriangle = currTriangle.left;
+            }
+            if (c == 'r') {
+                currTriangle = currTriangle.right;
+            }
+        }
+        return currTriangle.getRoot();
+        }
     }
 
     /** Read in the NumberTriangle structure from a file.
@@ -103,32 +130,37 @@ public class NumberTriangle {
      * @return the topmost NumberTriangle object in the NumberTriangle structure read from the specified file
      * @throws IOException may naturally occur if an issue reading the file occurs
      */
+
     public static NumberTriangle loadTriangle(String fname) throws IOException {
         // open the file and get a BufferedReader object whose methods
         // are more convenient to work with when reading the file contents.
         InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
-
-
-        // TODO define any variables that you want to use to store things
-
         // will need to return the top of the NumberTriangle,
         // so might want a variable for that.
         NumberTriangle top = null;
 
+        List<List<NumberTriangle>> rows = new ArrayList<>();
         String line = br.readLine();
         while (line != null) {
-
             // remove when done; this line is included so running starter code prints the contents of the file
             System.out.println(line);
-
-            // TODO process the line
-
-            //read the next line
+            List<NumberTriangle> currRow = ListNumberTriangle.toNumTriList(line);
+            rows.add(currRow);
             line = br.readLine();
         }
         br.close();
-        return top;
+        for (int i = 0; i < rows.size() - 1; i++) {
+            List<NumberTriangle> parentRow = rows.get(i);
+            List<NumberTriangle> childRow  = rows.get(i + 1);
+            for (int j = 0; j < parentRow.size(); j++) {
+                NumberTriangle parent = parentRow.get(j);
+                parent.left  = childRow.get(j);
+                parent.right = childRow.get(j + 1);
+            }
+        }
+        return rows.get(0).get(0);
+        }
     }
 
     public static void main(String[] args) throws IOException {
